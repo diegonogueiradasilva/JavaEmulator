@@ -621,7 +621,8 @@ public class MicroActivity extends AppCompatActivity {
 		if (current instanceof Canvas && getCurrentFocus() instanceof android.widget.EditText
 				&& ControllerInput.direction(key) != 0) return super.dispatchKeyEvent(event);
 		if ((current instanceof Canvas || fastForward != null && fastForward.binding() == key) && event.getKeyCode() != menuKey
-				&& (KeyEvent.isGamepadButton(event.getKeyCode()) || ControllerInput.direction(event.getKeyCode()) != 0)) {
+				&& (KeyEvent.isGamepadButton(event.getKeyCode()) || ControllerInput.isGenericButton(event.getKeyCode())
+						|| ControllerInput.direction(event.getKeyCode()) != 0)) {
 			controllerInput.key(event.getDeviceId(), event.getKeyCode(),
 					event.getAction() == KeyEvent.ACTION_DOWN, event.getRepeatCount() != 0);
 			return true;
@@ -662,7 +663,7 @@ public class MicroActivity extends AppCompatActivity {
 		if (binding == null || microLoader == null) {
 			return false;
 		}
-		int keyCode = event.getKeyCode();
+		int keyCode = ControllerInput.normalize(event.getKeyCode());
 		if (keyCode != KeyEvent.KEYCODE_BUTTON_SELECT || binding.displayableContainer.getChildCount() == 0) {
 			return false;
 		}
@@ -924,11 +925,11 @@ public class MicroActivity extends AppCompatActivity {
 	}
 
 	private void sendDeferredSelectPress() {
-		long now = SystemClock.uptimeMillis();
-		binding.displayableContainer.dispatchKeyEvent(new KeyEvent(now, now,
-				KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BUTTON_SELECT, 0));
-		binding.displayableContainer.dispatchKeyEvent(new KeyEvent(now, SystemClock.uptimeMillis(),
-				KeyEvent.ACTION_UP, KeyEvent.KEYCODE_BUTTON_SELECT, 0));
+		// AbyssME Mod: send straight to the controller pipeline. Re-dispatching to
+		// the view container lost the press whenever focus/virtual keyboard was
+		// hidden, so SELECT never reached the game.
+		controllerInput.key(0, KeyEvent.KEYCODE_BUTTON_SELECT, true, false);
+		controllerInput.key(0, KeyEvent.KEYCODE_BUTTON_SELECT, false, false);
 	}
 
 	private boolean isQuickMapVisible() {
