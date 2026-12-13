@@ -32,12 +32,6 @@ import ru.playsoftware.j2meloader.BuildConfig;
 import ru.playsoftware.j2meloader.util.SparseIntArrayAdapter;
 
 public class ProfileModel {
-	static final int DEFAULT_SCREEN_BACKGROUND = 0x101218;
-	static final int DEFAULT_KEY_OUTLINE = 0x3E4652;
-	static final int DEFAULT_KEY_TEXT = 0xE6EDF3;
-	static final int DEFAULT_KEY_BACKGROUND = 0x20242C;
-	static final int DEFAULT_PRESSED_TEXT = 0x101218;
-	static final int DEFAULT_PRESSED_BACKGROUND = 0xFFB62E;
     @SerializedName("sharedSettings")
     public boolean sharedSettings;
     @SerializedName("sharedProfileId")
@@ -149,6 +143,20 @@ public class ProfileModel {
 	public int screenEffectIntensity = 70;
 	@SerializedName("ScreenshotWithEffect")
 	public boolean screenshotWithEffect;
+	// AbyssME Mod: color adjustment, percent where 100 is neutral.
+	@SerializedName("ColorSaturation")
+	public int colorSaturation = 100;
+	@SerializedName("ColorContrast")
+	public int colorContrast = 100;
+	@SerializedName("ColorBrightness")
+	public int colorBrightness = 100;
+	@SerializedName("ColorGamma")
+	public int colorGamma = 100;
+	// AbyssME Mod: 0 automatic, 1 performance, 2 battery saver.
+	@SerializedName("PerformanceMode")
+	public int performanceMode;
+	public int getPerformanceMode() { return performanceMode >= 0 && performanceMode <= 2 ? performanceMode : 0; }
+	public static int clampColor(int v) { return Math.max(0, Math.min(200, v)); }
 
 	@SerializedName("ImmediateMode")
 	public boolean immediateMode;
@@ -399,7 +407,7 @@ public class ProfileModel {
 		version = VERSION;
 		screenWidth = 240;
 		screenHeight = 320;
-		screenBackgroundColor = DEFAULT_SCREEN_BACKGROUND;
+		screenBackgroundColor = 0x101218;
 		screenScaleType = 1;
 		screenGravity = 2;
 		screenScaleRatio = 100;
@@ -422,11 +430,11 @@ public class ProfileModel {
 		vkButtonShape = VirtualKeyboard.ROUND_RECT_SHAPE;
 		vkAlpha = 64;
 
-		vkBgColor = DEFAULT_KEY_BACKGROUND;
-		vkFgColor = DEFAULT_KEY_TEXT;
-		vkBgColorSelected = DEFAULT_PRESSED_BACKGROUND;
-		vkFgColorSelected = DEFAULT_PRESSED_TEXT;
-		vkOutlineColor = DEFAULT_KEY_OUTLINE;
+		vkBgColor = 0x20242C;
+		vkFgColor = 0xE6EDF3;
+		vkBgColorSelected = 0xFFB62E;
+		vkFgColorSelected = 0x101218;
+		vkOutlineColor = 0x3E4652;
 		systemProperties = ContextHolder.getAssetAsString("defaults/system.props");
 		keyMappingProfiles = KeyMapper.createBuiltInProfiles();
 		activeKeyMappingProfile = 0;
@@ -435,6 +443,13 @@ public class ProfileModel {
 
 	public void ensureKeyMappingProfiles() {
 		if (keyMappingProfiles != null && keyMappingProfiles.size() > 0) {
+			// AbyssME Mod: append new built-in platform/genre profiles to existing games.
+			for (KeyMappingProfile builtin : KeyMapper.createBuiltInProfiles()) {
+				boolean exists = false;
+				for (KeyMappingProfile p : keyMappingProfiles)
+					if (builtin.name.equals(p.name)) { exists = true; break; }
+				if (!exists) keyMappingProfiles.add(builtin);
+			}
 			if (activeKeyMappingProfile < 0 || activeKeyMappingProfile >= keyMappingProfiles.size()) {
 				activeKeyMappingProfile = 0;
 			}
