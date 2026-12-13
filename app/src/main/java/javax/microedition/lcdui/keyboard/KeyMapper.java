@@ -290,6 +290,9 @@ public class KeyMapper {
 		map.append(KeyEvent.KEYCODE_BUTTON_START, KEY_SOFT_RIGHT);
 		map.append(KeyEvent.KEYCODE_BUTTON_THUMBL, KEY_NUM0);
 		map.append(KeyEvent.KEYCODE_BUTTON_THUMBR, KEY_FIRE);
+		map.append(KeyEvent.KEYCODE_BUTTON_C, KEY_NUM5);
+		map.append(KeyEvent.KEYCODE_BUTTON_Z, KEY_STAR);
+		map.append(KeyEvent.KEYCODE_BUTTON_MODE, KEY_POUND);
 		map.append(KeyEvent.KEYCODE_DEL, KEY_CLEAR);
 		return map;
 	}
