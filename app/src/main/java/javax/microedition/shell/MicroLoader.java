@@ -403,6 +403,8 @@ public class MicroLoader {
 			Canvas.setScale(params.screenGravity, params.screenScaleType, params.screenScaleRatio);
 			Canvas.setFilterBitmap(params.screenFilter);
 			Canvas.setScreenEffect(params.screenEffect, params.screenEffectIntensity);
+			Canvas.setColorAdjust(params.colorSaturation, params.colorContrast, params.colorBrightness, params.colorGamma);
+			applyPerformanceMode(params.getPerformanceMode());
 			Canvas.setEnhancements(params.fsrUpscaling, params.frameInterpolation, params.fsrSharpness, params.getRetroShader());
 			EventQueue.setImmediate(params.immediateMode);
 			Canvas.setGraphicsMode(params.graphicsMode, params.parallelRedrawScreen);
@@ -424,6 +426,23 @@ public class MicroLoader {
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
+	}
+
+
+	/** AbyssME Mod performance mode: sustained performance + highest refresh, or battery saver. */
+	static void applyPerformanceMode(int mode) {
+		try {
+			android.app.Activity activity = javax.microedition.util.ContextHolder.getActivity();
+			if (activity == null) return;
+			activity.runOnUiThread(() -> {
+				android.view.Window window = activity.getWindow();
+				if (android.os.Build.VERSION.SDK_INT >= 24)
+					window.setSustainedPerformanceMode(mode == 1);
+				android.view.WindowManager.LayoutParams attrs = window.getAttributes();
+				attrs.preferredRefreshRate = mode == 1 ? 120f : mode == 2 ? 60f : 0f;
+				window.setAttributes(attrs);
+			});
+		} catch (RuntimeException ignored) { }
 	}
 
 	void takeScreenshot(Canvas canvas, SingleObserver<String> observer) {
@@ -470,6 +489,8 @@ public class MicroLoader {
 		Canvas.setBackgroundColor(params.screenBackgroundColor);
 		Canvas.setEnhancements(params.fsrUpscaling, params.frameInterpolation, params.fsrSharpness, params.getRetroShader());
 		Canvas.setScreenEffect(params.screenEffect, params.screenEffectIntensity);
+			Canvas.setColorAdjust(params.colorSaturation, params.colorContrast, params.colorBrightness, params.colorGamma);
+			applyPerformanceMode(params.getPerformanceMode());
 		GuestTime.speed(params.getEmulationSpeed());
 		Canvas.setLimitFps(params.fpsLimit);
 		Displayable.setVirtualSize(params.screenWidth, params.screenHeight);
