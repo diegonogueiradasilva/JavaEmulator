@@ -300,7 +300,117 @@ public class KeyMapper {
 		profiles.add(new ProfileModel.KeyMappingProfile("Numpad 2/4/6/8", getNumpadMovementKeyMap()));
 		profiles.add(new ProfileModel.KeyMappingProfile("Numpad diagonals", getNumpadDiagonalKeyMap()));
 		profiles.add(new ProfileModel.KeyMappingProfile("Action digits", getActionDigitsKeyMap()));
+		// AbyssME Mod: automatic platform presets (gamepad/Bluetooth).
+		profiles.add(new ProfileModel.KeyMappingProfile("Auto: Java ME", getPlatformKeyMap(false)));
+		profiles.add(new ProfileModel.KeyMappingProfile("Auto: Symbian S60v2", getPlatformKeyMap(false)));
+		profiles.add(new ProfileModel.KeyMappingProfile("Auto: Symbian S60v3", getPlatformKeyMap(true)));
+		profiles.add(new ProfileModel.KeyMappingProfile("Auto: Symbian S60v5", getPlatformKeyMap(true)));
+		profiles.add(new ProfileModel.KeyMappingProfile("Auto: Symbian^3 / Anna / Belle", getPlatformKeyMap(true)));
+		profiles.add(new ProfileModel.KeyMappingProfile("Auto: N-Gage 1", getNGageKeyMap(false)));
+		profiles.add(new ProfileModel.KeyMappingProfile("Auto: N-Gage 2", getNGageKeyMap(true)));
+		// AbyssME Mod: genre sub-configurations.
+		profiles.add(new ProfileModel.KeyMappingProfile("Genre: Racing", getGenreKeyMap(0)));
+		profiles.add(new ProfileModel.KeyMappingProfile("Genre: Fighting", getGenreKeyMap(1)));
+		profiles.add(new ProfileModel.KeyMappingProfile("Genre: Platformer", getGenreKeyMap(2)));
+		profiles.add(new ProfileModel.KeyMappingProfile("Genre: Shooter / FPS", getGenreKeyMap(3)));
+		profiles.add(new ProfileModel.KeyMappingProfile("Genre: RPG", getGenreKeyMap(4)));
+		profiles.add(new ProfileModel.KeyMappingProfile("Genre: Sports", getGenreKeyMap(5)));
+		profiles.add(new ProfileModel.KeyMappingProfile("Genre: Puzzle", getGenreKeyMap(6)));
 		return profiles;
+	}
+
+
+	/** AbyssME Mod platform preset: coloured buttons + soft keys + digits on shoulders. */
+	public static SparseIntArray getPlatformKeyMap(boolean touchEra) {
+		SparseIntArray map = getNumpadDiagonalKeyMap();
+		map.put(KeyEvent.KEYCODE_BUTTON_A, KEY_FIRE);
+		map.put(KeyEvent.KEYCODE_BUTTON_B, KEY_SOFT_RIGHT);
+		map.put(KeyEvent.KEYCODE_BUTTON_X, KEY_SOFT_LEFT);
+		map.put(KeyEvent.KEYCODE_BUTTON_Y, KEY_NUM0);
+		map.put(KeyEvent.KEYCODE_BUTTON_SELECT, KEY_STAR);
+		map.put(KeyEvent.KEYCODE_BUTTON_START, KEY_POUND);
+		if (touchEra) {
+			map.put(KeyEvent.KEYCODE_BUTTON_L1, KEY_SOFT_LEFT);
+			map.put(KeyEvent.KEYCODE_BUTTON_R1, KEY_SOFT_RIGHT);
+			map.put(KeyEvent.KEYCODE_BUTTON_L2, KEY_NUM1);
+			map.put(KeyEvent.KEYCODE_BUTTON_R2, KEY_NUM3);
+		}
+		return map;
+	}
+
+	/** AbyssME Mod N-Gage preset: A/B as the N-Gage action keys, shoulders as soft keys. */
+	public static SparseIntArray getNGageKeyMap(boolean second) {
+		SparseIntArray map = getPlatformKeyMap(second);
+		map.put(KeyEvent.KEYCODE_BUTTON_A, KEY_NUM5);
+		map.put(KeyEvent.KEYCODE_BUTTON_B, KEY_NUM0);
+		map.put(KeyEvent.KEYCODE_BUTTON_X, KEY_FIRE);
+		map.put(KeyEvent.KEYCODE_BUTTON_Y, KEY_STAR);
+		map.put(KeyEvent.KEYCODE_BUTTON_L1, KEY_SOFT_LEFT);
+		map.put(KeyEvent.KEYCODE_BUTTON_R1, KEY_SOFT_RIGHT);
+		return map;
+	}
+
+	/** AbyssME Mod genre presets. 0 racing, 1 fighting, 2 platformer, 3 shooter, 4 RPG, 5 sports, 6 puzzle. */
+	public static SparseIntArray getGenreKeyMap(int genre) {
+		SparseIntArray map = getPlatformKeyMap(true);
+		switch (genre) {
+			case 0: // Racing: accelerate/brake on triggers, nitro/handbrake on shoulders
+				map.put(KeyEvent.KEYCODE_BUTTON_R2, KEY_NUM2);
+				map.put(KeyEvent.KEYCODE_BUTTON_L2, KEY_NUM8);
+				map.put(KeyEvent.KEYCODE_BUTTON_A, KEY_NUM5);
+				map.put(KeyEvent.KEYCODE_BUTTON_B, KEY_NUM0);
+				map.put(KeyEvent.KEYCODE_BUTTON_L1, KEY_NUM1);
+				map.put(KeyEvent.KEYCODE_BUTTON_R1, KEY_NUM3);
+				break;
+			case 1: // Fighting: face buttons are attacks, shoulders are extra attacks
+				map.put(KeyEvent.KEYCODE_BUTTON_A, KEY_NUM5);
+				map.put(KeyEvent.KEYCODE_BUTTON_B, KEY_NUM6);
+				map.put(KeyEvent.KEYCODE_BUTTON_X, KEY_NUM4);
+				map.put(KeyEvent.KEYCODE_BUTTON_Y, KEY_NUM2);
+				map.put(KeyEvent.KEYCODE_BUTTON_L1, KEY_NUM1);
+				map.put(KeyEvent.KEYCODE_BUTTON_R1, KEY_NUM3);
+				map.put(KeyEvent.KEYCODE_BUTTON_L2, KEY_NUM7);
+				map.put(KeyEvent.KEYCODE_BUTTON_R2, KEY_NUM9);
+				break;
+			case 2: // Platformer: jump/run on face buttons
+				map.put(KeyEvent.KEYCODE_BUTTON_A, KEY_NUM5);
+				map.put(KeyEvent.KEYCODE_BUTTON_B, KEY_NUM0);
+				map.put(KeyEvent.KEYCODE_BUTTON_X, KEY_FIRE);
+				map.put(KeyEvent.KEYCODE_BUTTON_Y, KEY_STAR);
+				break;
+			case 3: // Shooter: fire/aim on triggers, reload/swap on shoulders
+				map.put(KeyEvent.KEYCODE_BUTTON_R2, KEY_NUM5);
+				map.put(KeyEvent.KEYCODE_BUTTON_L2, KEY_NUM0);
+				map.put(KeyEvent.KEYCODE_BUTTON_A, KEY_FIRE);
+				map.put(KeyEvent.KEYCODE_BUTTON_B, KEY_SOFT_RIGHT);
+				map.put(KeyEvent.KEYCODE_BUTTON_L1, KEY_NUM1);
+				map.put(KeyEvent.KEYCODE_BUTTON_R1, KEY_NUM3);
+				break;
+			case 4: // RPG: confirm/cancel/menu
+				map.put(KeyEvent.KEYCODE_BUTTON_A, KEY_FIRE);
+				map.put(KeyEvent.KEYCODE_BUTTON_B, KEY_SOFT_RIGHT);
+				map.put(KeyEvent.KEYCODE_BUTTON_X, KEY_SOFT_LEFT);
+				map.put(KeyEvent.KEYCODE_BUTTON_Y, KEY_NUM0);
+				map.put(KeyEvent.KEYCODE_BUTTON_START, KEY_POUND);
+				break;
+			case 5: // Sports: pass/shoot/sprint/tackle
+				map.put(KeyEvent.KEYCODE_BUTTON_A, KEY_NUM5);
+				map.put(KeyEvent.KEYCODE_BUTTON_B, KEY_NUM0);
+				map.put(KeyEvent.KEYCODE_BUTTON_X, KEY_FIRE);
+				map.put(KeyEvent.KEYCODE_BUTTON_Y, KEY_STAR);
+				map.put(KeyEvent.KEYCODE_BUTTON_R1, KEY_NUM3);
+				map.put(KeyEvent.KEYCODE_BUTTON_L1, KEY_NUM1);
+				break;
+			default: // Puzzle: rotate/drop/hold
+				map.put(KeyEvent.KEYCODE_BUTTON_A, KEY_NUM5);
+				map.put(KeyEvent.KEYCODE_BUTTON_B, KEY_NUM8);
+				map.put(KeyEvent.KEYCODE_BUTTON_X, KEY_NUM2);
+				map.put(KeyEvent.KEYCODE_BUTTON_Y, KEY_NUM0);
+				map.put(KeyEvent.KEYCODE_BUTTON_L1, KEY_NUM4);
+				map.put(KeyEvent.KEYCODE_BUTTON_R1, KEY_NUM6);
+				break;
+		}
+		return map;
 	}
 
 	public static SparseIntArray getNumpadMovementKeyMap() {
