@@ -65,14 +65,6 @@ final class HandheldScreen extends View implements NativeFrame, ControllerZones.
     }
     private int penPointer = -1;
     private boolean controllerPen;
-    synchronized Bitmap recentFrame() {
-        if (serial == 0) return null;
-        float scale = 384f / Math.max(bitmap.getWidth(), bitmap.getHeight());
-        return scale >= 1 ? zoneFrame() : Bitmap.createScaledBitmap(bitmap,
-                Math.max(1, Math.round(bitmap.getWidth() * scale)),
-                Math.max(1, Math.round(bitmap.getHeight() * scale)), true);
-    }
-
     synchronized Bitmap zoneFrame() { return serial == 0 ? null : bitmap.copy(Bitmap.Config.ARGB_8888, false); }
     public int width() { return W; }
     public int height() { return H; }
@@ -258,6 +250,14 @@ final class HandheldScreen extends View implements NativeFrame, ControllerZones.
         stageToView.postTranslate(PictureScale.center(area.centerX(), quarter ? h : w, integer),
                 PictureScale.center(area.centerY(), quarter ? w : h, integer));
         paint.setFilterBitmap(profile.screenFilter);
+        { // AbyssME Mod color adjustment
+            android.graphics.ColorMatrix m = new android.graphics.ColorMatrix();
+            m.setSaturation(ru.playsoftware.j2meloader.config.ProfileModel.clampColor(profile.colorSaturation) / 100f);
+            float c = ru.playsoftware.j2meloader.config.ProfileModel.clampColor(profile.colorContrast) / 100f;
+            float t = (1f - c) / 2f * 255f + (ru.playsoftware.j2meloader.config.ProfileModel.clampColor(profile.colorBrightness) - 100) * 1.275f;
+            m.postConcat(new android.graphics.ColorMatrix(new float[]{c,0,0,0,t, 0,c,0,0,t, 0,0,c,0,t, 0,0,0,1,0}));
+            paint.setColorFilter(new android.graphics.ColorMatrixColorFilter(m));
+        }
         if (!enhanced) canvas.drawBitmap(bitmap, null, dest, paint);
         lcd.draw(canvas, dest, W, H, 0, profile.getRetroShader() == 0 ? profile.screenEffect : 0, profile.screenEffectIntensity);
         canvas.restore();
