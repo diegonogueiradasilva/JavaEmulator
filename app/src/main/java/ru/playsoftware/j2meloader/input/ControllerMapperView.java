@@ -93,6 +93,9 @@ public final class ControllerMapperView extends LinearLayout {
     private int undoActive;
     private Button undo;
     private int candidate;
+    // AbyssME Mod touch-to-map: MIDP key armed by tapping a virtual button.
+    private boolean captureArmed;
+    private int captureTargetKey;
     private int navigationDirection;
     private final Runnable repeatNavigation = new Runnable() {
         @Override public void run() {
@@ -103,9 +106,16 @@ public final class ControllerMapperView extends LinearLayout {
     };
     private final Runnable captured = () -> {
         if (listening && candidate != 0) {
-            int code = candidate;
-            setListening(false);
-            select(code, true);
+            int code = ControllerInput.normalize(candidate);
+            if (captureArmed) {
+                int target = captureTargetKey;
+                captureArmed = false;
+                setListening(false);
+                bindInput(code, target);
+            } else {
+                setListening(false);
+                select(code, true);
+            }
         }
     };
 
@@ -411,7 +421,12 @@ public final class ControllerMapperView extends LinearLayout {
         refresh();
     }
 
-    private void bind(int key) {
+    private void bind(int key) { bindInput(selected, key); }
+
+    /** AbyssME Mod: bind one gamepad input to one phone/Java key in the active
+     *  profile of this game. Built-in profiles are copied first so the automatic
+     *  presets stay intact and refreshable. */
+    private void bindInput(int input, int key) {
         undoProfiles = new ArrayList<>();
         for (ProfileModel.KeyMappingProfile p : profiles) undoProfiles.add(
                 new ProfileModel.KeyMappingProfile(p.name, p.mappings == null ? null : p.mappings.clone()));
@@ -420,13 +435,33 @@ public final class ControllerMapperView extends LinearLayout {
         setListening(false);
         String name = profiles.get(active).name;
         if ("Native arrows".equals(name) || "Numpad 2/4/6/8".equals(name)
-                || "Numpad diagonals".equals(name) || "Action digits".equals(name) || "8-way numpad".equals(name)) {
+                || "Numpad diagonals".equals(name) || "Action digits".equals(name) || "8-way numpad".equals(name)
+                || name.startsWith("Auto:") || name.startsWith("Genre:")) {
             copyProfile();
         }
         SparseIntArray mappings = PlatformControls.resolveMappings(platform, profiles.get(active).mappings);
-        mappings.put(selected, key);
+        mappings.put(ControllerInput.normalize(input), key);
         profiles.get(active).mappings = mappings;
+        selected = ControllerInput.normalize(input);
+        if (!rows.containsKey(selected)) {
+            addInput(selected, "\u2022", KeyEvent.keyCodeToString(selected).replace("KEYCODE_", ""), TEXT);
+        }
         refresh();
+        lcd.setText("Vinculado: " + inputNames.get(selected) + " \u2192 " + keyName(key)
+                + "\nToque outro botão virtual para mapear, ou Salvar.");
+    }
+
+    /** AbyssME Mod touch-to-map: tap a virtual button, then press the gamepad. */
+    private void armCapture(int phoneKey) {
+        captureArmed = true;
+        captureTargetKey = phoneKey;
+        setListening(true);
+        for (Map.Entry<Integer, Button> entry : phoneKeys.entrySet())
+            entry.getValue().setSelected(entry.getKey() == phoneKey);
+        lcd.setText("Aperte um botão do controle para vincular a " + keyName(phoneKey) + "...");
+        android.widget.Toast.makeText(getContext(),
+                "Aperte um botão do controle para vincular a " + keyName(phoneKey),
+                android.widget.Toast.LENGTH_LONG).show();
     }
 
     private void select(int code, boolean scroll) {
@@ -462,7 +497,7 @@ public final class ControllerMapperView extends LinearLayout {
             quick.update(labels, sources.indexOf(selected));
         }
         int key = mappings.get(selected, ControllerInput.UNBOUND);
-        lcd.setText(inputNames.get(selected) + (compactPhone ? "  :  " : "\n") + values.get(selected).getText());
+        if (!captureArmed) lcd.setText(inputNames.get(selected) + (compactPhone ? "  :  " : "\n") + values.get(selected).getText());
         for (Map.Entry<Integer, Button> entry : phoneKeys.entrySet()) entry.getValue().setSelected(entry.getKey() == key);
     }
 
@@ -670,7 +705,7 @@ public final class ControllerMapperView extends LinearLayout {
                     button.setAutoSizeTextTypeUniformWithConfiguration(9, 15, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
                 }
             }
-            button.setOnClickListener(v -> bind(key));
+            button.setOnClickListener(v -> armCapture(key));
             LayoutParams lp = new LayoutParams(0, LayoutParams.MATCH_PARENT, 1);
             if (i != 0) lp.setMargins(dp(5), 0, 0, 0);
             row.addView(button, lp);
@@ -679,7 +714,7 @@ public final class ControllerMapperView extends LinearLayout {
     }
 
     public boolean handleKey(KeyEvent event) {
-        int key = event.getKeyCode();
+        int key = ControllerInput.normalize(event.getKeyCode());
         if (capturedHeld.contains(key)) {
             if (event.getAction() == KeyEvent.ACTION_UP) {
                 capturedHeld.remove(key);
@@ -689,12 +724,12 @@ public final class ControllerMapperView extends LinearLayout {
         }
         if (key == KeyEvent.KEYCODE_BACK) {
             if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
-                if (quick != null && listening) setListening(false);
+                if (listening) { captureArmed = false; setListening(false); refresh(); }
                 else listener.cancel();
             }
             return true;
         }
-        if (listening && (KeyEvent.isGamepadButton(key) || ControllerInput.direction(key) != 0)) {
+        if (listening && (KeyEvent.isGamepadButton(key) || ControllerInput.isGenericButton(event.getKeyCode()) || ControllerInput.direction(key) != 0)) {
             if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
                 capturedHeld.add(key);
                 int mask = captureDpad.get(event.getDeviceId()) | ControllerInput.direction(key);
@@ -823,6 +858,7 @@ public final class ControllerMapperView extends LinearLayout {
         navigationDirection = 0;
         handler.removeCallbacks(repeatNavigation);
         listening = enabled;
+        if (!enabled) captureArmed = false;
         candidate = 0;
         captureDpad.clear();
         handler.removeCallbacks(captured);
