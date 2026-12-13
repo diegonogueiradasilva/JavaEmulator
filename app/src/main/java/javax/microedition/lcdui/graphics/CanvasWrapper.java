@@ -28,6 +28,7 @@ public class CanvasWrapper {
 
 	public CanvasWrapper(boolean filterBitmap) {
 		imgPaint.setFilterBitmap(filterBitmap);
+		imgPaint.setColorFilter(new android.graphics.ColorMatrixColorFilter(javax.microedition.lcdui.Canvas.colorMatrix()));
 		drawPaint.setStyle(Paint.Style.STROKE);
 		fillPaint.setStyle(Paint.Style.FILL);
 
