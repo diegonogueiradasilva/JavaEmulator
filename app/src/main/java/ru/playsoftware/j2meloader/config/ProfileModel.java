@@ -344,6 +344,8 @@ public class ProfileModel {
 	@SerializedName("KeyMappings")
 	public SparseIntArray keyMappings;
 
+	@SerializedName("KeyProfileManualChoice")
+	public boolean keyProfileManualChoice;
 	@SerializedName("ActiveKeyMappingProfile")
 	public int activeKeyMappingProfile;
 
@@ -459,6 +461,17 @@ public class ProfileModel {
 			if (activeKeyMappingProfile < 0 || activeKeyMappingProfile >= keyMappingProfiles.size()) {
 				activeKeyMappingProfile = 0;
 			}
+			// AbyssME Mod: really auto-configure the gamepad. Until the
+			// user picks a profile manually, select the automatic preset.
+			if (!keyProfileManualChoice
+					&& "Native arrows".equals(keyMappingProfiles.get(activeKeyMappingProfile).name)) {
+				for (int i = 0; i < keyMappingProfiles.size(); i++) {
+					if ("Auto: Java ME".equals(keyMappingProfiles.get(i).name)) {
+						activeKeyMappingProfile = i;
+						break;
+					}
+				}
+			}
 			return;
 		}
 		keyMappingProfiles = KeyMapper.createBuiltInProfiles();
@@ -495,6 +508,7 @@ public class ProfileModel {
 	public void setActiveKeyMappingProfile(int index) {
 		ensureKeyMappingProfiles();
 		if (index >= 0 && index < keyMappingProfiles.size()) {
+			keyProfileManualChoice = true;
 			activeKeyMappingProfile = index;
 			keyMappings = getActiveKeyMappings();
 		}
