@@ -13,12 +13,12 @@ Fork do [AbyssME](https://github.com/EriArk/JavaEmulator) 1.0.0-rc.2 com melhori
 - **Upscale** selecionável: nenhum (pixel perfeito), suave (bilinear), FSR com nitidez e xBRZ, além do CRT EasyMode e da interpolação que já existiam.
 - Escala inteira, proporção, rotação e orientação continuam nas configurações de exibição.
 
-### Controles (gamepad/Bluetooth)
-- Perfis automáticos por plataforma: **Java ME, Symbian S60v2, S60v3, S60v5, Symbian^3/Anna/Belle, N-Gage 1 e N-Gage 2**.
-- Sub-configurações por estilo de jogo: **corrida, luta, plataforma, tiro/FPS, RPG, esporte e puzzle**.
-- Vários perfis salvos por jogo, mapeamento manual preservado; os perfis novos entram também nos jogos já instalados.
-- **Mapeamento toque-para-mapear**: na tela de mapeamento, toque no botão virtual (tecla do celular Java) e depois aperte o botão do gamepad para vincular; vale para botões, direcional, analógicos, diagonais e gatilhos, e salva no perfil do jogo.
-- Controles Bluetooth genéricos que enviam `BUTTON_1..16` são normalizados para A/B/X/Y/L1/R1/L2/R2/Select/Start/L3/R3; o mapeamento funciona com o teclado virtual oculto.
+### Controles (gamepad/Bluetooth) — mod4
+- **Jogos Java: mapeamento reescrito do zero, sem perfis e sem nenhum botão pré-reconhecido.** Sem parear, o gamepad/teclado físico não aciona nada no jogo.
+- **Assistente botão por botão**: percorre cada tecla do teclado virtual (L, R, setas, OK, 1-9, *, 0, #) uma por uma; aperte no controle/teclado o botão desejado e o pareamento é feito na hora, avançando para o próximo. Dá para pular, voltar, tocar numa tecla virtual para ir direto a ela, apagar um vínculo ou apagar tudo, e salvar no fim.
+- Vale para **qualquer botão** de gamepad, teclado físico e Bluetooth (inclusive `BUTTON_1..16` pelo código cru), direcional, analógicos, diagonais e gatilhos. Os vínculos ficam salvos **por jogo** e funcionam **com o teclado virtual oculto**.
+- Para mapear: abra o jogo, menu do jogo → controles → mapeamento (ou configurações do jogo → mapeamento). O SELECT não abre mais nada sozinho.
+- Outras plataformas (Symbian/handheld) mantêm o sistema de mapeamento delas.
 
 ### Modo desempenho
 - Automático, **desempenho máximo** (performance sustentada + maior taxa de atualização) ou economia de bateria, por jogo.
