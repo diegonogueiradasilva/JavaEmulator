@@ -99,7 +99,7 @@ import ru.playsoftware.j2meloader.databinding.ActivityMicroBinding;
 import ru.playsoftware.j2meloader.diagnostics.LaunchDiagnostics;
 import ru.playsoftware.j2meloader.input.ControllerInput;
 import ru.playsoftware.j2meloader.input.ControllerZones;
-import ru.playsoftware.j2meloader.input.ControllerMapperView;
+import ru.playsoftware.j2meloader.input.JavaPadMapperView;
 import ru.playsoftware.j2meloader.util.Constants;
 import ru.playsoftware.j2meloader.util.LogUtils;
 import ru.playsoftware.j2meloader.util.Screenshots;
@@ -125,7 +125,7 @@ public class MicroActivity extends AppCompatActivity {
 	private int menuKey;
 	private String appPath;
     private final ru.playsoftware.j2meloader.util.RecentSession recentSession = new ru.playsoftware.j2meloader.util.RecentSession();
-	private ControllerMapperView controllerMapper;
+	private JavaPadMapperView controllerMapper;
 	private ru.playsoftware.j2meloader.input.GameMenuDialog gameMenu;
 	private MapperDialog settingsMapper;
 	private SettingsPreviewBar settingsPreview;
@@ -170,8 +170,6 @@ public class MicroActivity extends AppCompatActivity {
 		if (networkClient == null) MidletThread.pauseApp();
 		if (visible && !isFinishing()) openOptionsMenu();
 	}
-	private boolean selectQuickMapTracking;
-	private boolean selectQuickMapOpened;
 	private final Handler quickSettingsHandler = new Handler(Looper.getMainLooper());
 	private final Runnable hideQuickSettingsRunnable = new Runnable() {
 		@Override
@@ -179,18 +177,12 @@ public class MicroActivity extends AppCompatActivity {
 			hideQuickSettingsOverlay();
 		}
 	};
-	private final Runnable openQuickMapRunnable = new Runnable() {
-		@Override
-		public void run() {
-			selectQuickMapOpened = true;
-			showQuickMapOverlay();
-		}
-	};
-
 	public ActivityMicroBinding binding;
 
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
+		// AbyssME Mod4: vínculo pelo código cru do botão pareado pelo usuário.
+		controllerInput.setNormalizeGeneric(false);
 		lockNightMode();
 		super.onCreate(savedInstanceState);
         if (ru.playsoftware.j2meloader.storage.StorageActivity.guard(this)) return;
@@ -597,17 +589,8 @@ public class MicroActivity extends AppCompatActivity {
 		if (isQuickMapVisible()) {
 			if (event.getAction() == KeyEvent.ACTION_DOWN) overlayHeldKeys.add(key);
 			else if (event.getAction() == KeyEvent.ACTION_UP) overlayHeldKeys.remove(key);
-			if (event.getKeyCode() == KeyEvent.KEYCODE_BUTTON_SELECT && selectQuickMapOpened) {
-				if (event.getAction() == KeyEvent.ACTION_UP) {
-					selectQuickMapOpened = false;
-					cancelQuickMapTrigger();
-				}
-				return true;
-			}
-			if (!controllerMapper.handleKey(event)) super.dispatchKeyEvent(event);
-			return true;
-		}
-		if (!controllerInput.hasTouchButton(key) && handleQuickMapKeyEvent(event)) {
+			// AbyssME Mod4: assistente botão por botão captura qualquer botão.
+			controllerMapper.handleKey(event);
 			return true;
 		}
 		if (key == KeyEvent.KEYCODE_BACK && microLoader != null && !microLoader.getTouchSettings().gameHandleVisible) {
@@ -622,7 +605,8 @@ public class MicroActivity extends AppCompatActivity {
 				&& ControllerInput.direction(key) != 0) return super.dispatchKeyEvent(event);
 		if ((current instanceof Canvas || fastForward != null && fastForward.binding() == key) && event.getKeyCode() != menuKey
 				&& (KeyEvent.isGamepadButton(event.getKeyCode()) || ControllerInput.isGenericButton(event.getKeyCode())
-						|| ControllerInput.direction(event.getKeyCode()) != 0)) {
+						|| ControllerInput.direction(event.getKeyCode()) != 0
+						|| KeyMapper.getInputMapping(event.getKeyCode()) != 0)) {
 			controllerInput.key(event.getDeviceId(), event.getKeyCode(),
 					event.getAction() == KeyEvent.ACTION_DOWN, event.getRepeatCount() != 0);
 			return true;
@@ -657,32 +641,6 @@ public class MicroActivity extends AppCompatActivity {
 			return true;
 		}
 		return super.dispatchGenericMotionEvent(event);
-	}
-
-	private boolean handleQuickMapKeyEvent(KeyEvent event) {
-		if (binding == null || microLoader == null) {
-			return false;
-		}
-		int keyCode = ControllerInput.normalize(event.getKeyCode());
-		if (keyCode != KeyEvent.KEYCODE_BUTTON_SELECT || binding.displayableContainer.getChildCount() == 0) {
-			return false;
-		}
-		if (event.getAction() == KeyEvent.ACTION_DOWN) {
-			if (event.getRepeatCount() == 0) {
-				selectQuickMapTracking = true;
-				selectQuickMapOpened = false;
-				binding.midletFrame.postDelayed(openQuickMapRunnable, QUICK_MAP_HOLD_MS);
-			}
-			return true;
-		}
-		if (event.getAction() == KeyEvent.ACTION_UP && selectQuickMapTracking) {
-			cancelQuickMapTrigger();
-			if (!selectQuickMapOpened) {
-				sendDeferredSelectPress();
-			}
-			return true;
-		}
-		return false;
 	}
 
 	private void setupQuickSettingsOverlay() {
@@ -878,20 +836,20 @@ public class MicroActivity extends AppCompatActivity {
 		if (vk != null) vk.cancel();
 		hideQuickSettingsOverlay();
 		if (networkClient == null) MidletThread.pauseApp();
-		controllerMapper = new ControllerMapperView(this, appName,
-				microLoader.getKeyMappingProfiles(), microLoader.getActiveKeyMappingProfile(),
-				new ControllerMapperView.Listener() {
-					public void save(ArrayList<ProfileModel.KeyMappingProfile> profiles, int active) {
+		controllerMapper = new JavaPadMapperView(this, appName,
+				microLoader.getTouchSettings().javaPadBindings,
+				new JavaPadMapperView.Listener() {
+					public void save(android.util.SparseIntArray bindings) {
 						controllerInput.clear();
 						ProfileModel draft = ProfilesManager.copy(microLoader.getTouchSettings());
-						draft.keyMappingProfiles = profiles;
-						draft.setActiveKeyMappingProfile(active);
+						draft.javaPadBindings = bindings;
+						draft.keyMappingProfiles = null;
+						draft.keyMappings = null;
 						hideQuickMapOverlay();
 						previewSettings(draft);
 					}
 					public void cancel() { hideQuickMapOverlay(); }
 				});
-		controllerMapper.setSaveLabel(getString(R.string.game_try_changes));
 		binding.quickMapOverlay.removeAllViews();
 		binding.quickMapOverlay.addView(controllerMapper, new ViewGroup.LayoutParams(
 				ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -917,20 +875,7 @@ public class MicroActivity extends AppCompatActivity {
 		if (visible && devices != null && devices.resumeRequired()) openOptionsMenu();
 	}
 
-	private void cancelQuickMapTrigger() {
-		if (binding != null) {
-			binding.midletFrame.removeCallbacks(openQuickMapRunnable);
-		}
-		selectQuickMapTracking = false;
-	}
-
-	private void sendDeferredSelectPress() {
-		// AbyssME Mod: send straight to the controller pipeline. Re-dispatching to
-		// the view container lost the press whenever focus/virtual keyboard was
-		// hidden, so SELECT never reached the game.
-		controllerInput.key(0, KeyEvent.KEYCODE_BUTTON_SELECT, true, false);
-		controllerInput.key(0, KeyEvent.KEYCODE_BUTTON_SELECT, false, false);
-	}
+	private void cancelQuickMapTrigger() { }
 
 	private boolean isQuickMapVisible() {
 		return binding != null && controllerMapper != null && binding.quickMapOverlay.getVisibility() == View.VISIBLE;
