@@ -279,8 +279,7 @@ android {
 
     applicationVariants.all {
         if (buildType.name == 'debug' && flavorName != 'midlet') {
-            resValue 'string', 'app_name', (findProject(':dingoo-probe') != null || findProject(':piece-probe') != null || findProject(':gp32-probe') != null || findProject(':supervision-probe') != null || findProject(':megaduck-probe') != null || findProject(':cybiko-probe') != null || findProject(':flash-probe') != null || findProject(':gamate-probe') != null || findProject(':gameking-probe') != null || findProject(':palm-probe') != null || findProject(':mre-probe') != null || findProject(':webos-probe') != null || findProject(':b2g-probe') != null || findProject(':portfolio-probe') != null || findProject(':pocketpc-probe') != null) ? 'AbyssME Handhelds' : findProject(':wipi-probe') != null ? 'AbyssME WIPI' : flavorName == 'phone'
-                    ? 'AbyssME Mod Phone' : symbianExperiment ? 'AbyssME Mod Symbian' : 'AbyssME Mod'
+            resValue 'string', 'app_name', flavorName == 'phone' ? 'AbyssME Mod Phone' : 'AbyssME Mod'
         }
         def baseName = flavorName == 'midlet' ? "${midletArchivesBaseName}-" : "${rootProject.name}-"
         outputs.all {
