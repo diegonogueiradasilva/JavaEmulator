@@ -451,11 +451,20 @@ public class ProfileModel {
 
 	public void ensureKeyMappingProfiles() {
 		if (keyMappingProfiles != null && keyMappingProfiles.size() > 0) {
-			// AbyssME Mod: append new built-in platform/genre profiles to existing games.
+			// AbyssME Mod: append new built-in platform/genre profiles to existing
+			// games AND refresh saved built-in mappings. A profile saved by an older
+			// mod version kept its stale mappings forever, so selecting "Auto: Java ME"
+			// did not sync the gamepad. Editing a built-in copies it first (mapper),
+			// so refreshing built-ins here never loses user mappings.
 			for (KeyMappingProfile builtin : KeyMapper.createBuiltInProfiles()) {
 				boolean exists = false;
-				for (KeyMappingProfile p : keyMappingProfiles)
-					if (builtin.name.equals(p.name)) { exists = true; break; }
+				for (KeyMappingProfile p : keyMappingProfiles) {
+					if (builtin.name.equals(p.name)) {
+						exists = true;
+						p.mappings = builtin.mappings == null ? null : builtin.mappings.clone();
+						break;
+					}
+				}
 				if (!exists) keyMappingProfiles.add(builtin);
 			}
 			if (activeKeyMappingProfile < 0 || activeKeyMappingProfile >= keyMappingProfiles.size()) {
@@ -478,6 +487,14 @@ public class ProfileModel {
 		if (keyMappings != null) {
 			keyMappingProfiles.add(new KeyMappingProfile("Custom", keyMappings.clone()));
 			activeKeyMappingProfile = keyMappingProfiles.size() - 1;
+		} else if (!keyProfileManualChoice) {
+			activeKeyMappingProfile = 0;
+			for (int i = 0; i < keyMappingProfiles.size(); i++) {
+				if ("Auto: Java ME".equals(keyMappingProfiles.get(i).name)) {
+					activeKeyMappingProfile = i;
+					break;
+				}
+			}
 		} else {
 			activeKeyMappingProfile = 0;
 		}
