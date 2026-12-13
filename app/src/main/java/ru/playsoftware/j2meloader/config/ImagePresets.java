@@ -35,7 +35,7 @@ public final class ImagePresets {
             profile.fsrUpscaling = false;
             profile.screenFilter = false;
             profile.frameInterpolation = false;
-            profile.screenEffect = 0;
+            // AbyssME Mod: keep the user's screen filter with xBRZ/CRT too.
         }
     }
 }
