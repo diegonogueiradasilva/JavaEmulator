@@ -47,7 +47,7 @@ jobs:
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0-rc.2-mod3
+          tag_name: v1.0.0-rc.2-mod4
           name: AbyssME Mod 1.0.0-rc.2-mod3
-          body: Fork com filtros de imagem (scanlines, CRT, grade, vinheta, NTSC, cor, upscale FSR/xBRZ), perfis de controle por plataforma e estilo de jogo, modo desempenho e tema AMOLED. Instala ao lado do AbyssME original (pacote io.github.diegonogueiradasilva.abyssmemod.debug).
+          body: Mod4 - mapeamento de gamepad/teclado dos jogos Java reescrito do zero, sem perfis e sem nenhum botão pré-reconhecido, pareando botão por botão no teclado virtual e salvo por jogo, funcionando com o teclado virtual oculto. Filtros de imagem, modo desempenho e tema AMOLED mantidos. Instala ao lado do AbyssME original (pacote io.github.diegonogueiradasilva.abyssmemod.debug).
           files: app/build/symbian-release/outputs/apk/fdroid/debug/*.apk
