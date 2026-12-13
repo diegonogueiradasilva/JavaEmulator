@@ -41,6 +41,7 @@ public class ShaderProgram {
 	public int uTexelDelta;
 	public int uSetting;
 	public int uPixelDelta;
+	public int uColorAdjust;
 	private int programId;
 
 	public void use() { glUseProgram(programId); }
@@ -96,6 +97,7 @@ public class ShaderProgram {
 		uTexelDelta = glGetUniformLocation(program, "u_texelDelta");
 		uPixelDelta = glGetUniformLocation(program, "u_pixelDelta");
 		uSetting = glGetUniformLocation(program, "u_setting");
+		uColorAdjust = glGetUniformLocation(program, "u_colorAdjust");
 		glUseProgram(program);
 		int error1 = glGetError();
 		if (error1 != GL_NO_ERROR) {
