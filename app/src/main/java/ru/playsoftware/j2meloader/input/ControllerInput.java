@@ -66,6 +66,32 @@ public final class ControllerInput {
         this.sink = sink;
     }
 
+    /** AbyssME Mod: generic Bluetooth pads often report BUTTON_1..16 instead of
+     *  the named gamepad buttons; normalize them to the standard layout so the
+     *  same profile works on every controller. Android codes: BUTTON_1=188.. */
+    public static int normalize(int key) {
+        switch (key) {
+            case 188: return 96;   // BUTTON_1 -> A
+            case 189: return 97;   // BUTTON_2 -> B
+            case 190: return 99;   // BUTTON_3 -> X
+            case 191: return 100;  // BUTTON_4 -> Y
+            case 192: return 102;  // BUTTON_5 -> L1
+            case 193: return 103;  // BUTTON_6 -> R1
+            case 194: return 104;  // BUTTON_7 -> L2
+            case 195: return 105;  // BUTTON_8 -> R2
+            case 196: return 109;  // BUTTON_9 -> SELECT
+            case 197: return 108;  // BUTTON_10 -> START
+            case 198: return 106;  // BUTTON_11 -> THUMBL
+            case 199: return 107;  // BUTTON_12 -> THUMBR
+            case 200: return 110;  // BUTTON_13 -> MODE
+            case 201: return 98;   // BUTTON_14 -> C
+            case 202: return 101;  // BUTTON_15 -> Z
+            case 203: return 108;  // BUTTON_16 -> START
+            default: return key;
+        }
+    }
+    public static boolean isGenericButton(int key) { return key >= 188 && key <= 203; }
+
     // Android's stable DPAD key codes; keeping these here permits plain JVM tests.
     public static int direction(int key) {
         switch (key) {
@@ -111,6 +137,7 @@ public final class ControllerInput {
     }
 
     public synchronized void key(int deviceId, int input, boolean down, boolean repeat) {
+        input = normalize(input);
         Device device = devices.computeIfAbsent(deviceId, id -> new Device());
         int bit = direction(input);
         if (repeat) {
