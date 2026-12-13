@@ -417,6 +417,29 @@ public final class GameSettingsPages {
 
     public void screenPresets(Runnable back) {
         menu.page(menu.text(R.string.game_screen_presets));
+        // AbyssME Mod screen profiles: fit the game to the phone screen.
+        String[] profiles = {"Automático (recomendado)", "Ajustar à tela sem cortar",
+                "Pixel perfeito", "Escala inteira", "Esticar (pode distorcer)"};
+        int current = draft.screenScaleType == 1 ? 1 : draft.screenScaleType == 0 ? 2
+                : draft.screenScaleType == 3 ? 3 : draft.screenScaleType == 2 ? 4 : 0;
+        menu.choice("Perfil de tela", profiles, current, i -> {
+            switch (i) {
+                case 0: // detected resolution + fit, never crops
+                    if (draft.detectedScreenWidth > 0 && draft.detectedScreenHeight > 0) {
+                        draft.screenWidth = draft.detectedScreenWidth;
+                        draft.screenHeight = draft.detectedScreenHeight;
+                    }
+                    draft.screenScaleType = 1;
+                    break;
+                case 1: draft.screenScaleType = 1; break;
+                case 2: draft.screenScaleType = 0; break;
+                case 3: draft.screenScaleType = 3; break;
+                default: draft.screenScaleType = 2; break;
+            }
+            draft.screenScaleRatio = 100;
+            draft.screenGravity = 2;
+            screenPresets(back);
+        });
         resolutionChoice(() -> screenPresets(back));
         trialAction();
         menu.setBackAction(back);
