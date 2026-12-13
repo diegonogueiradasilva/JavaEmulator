@@ -126,7 +126,7 @@
     <string-array name="game_touch_positions"><item>Bottom</item><item>Raised</item></string-array>
     <string-array name="game_capture_modes"><item>Enhanced</item><item>Original</item></string-array>
     <string-array name="game_cpu_budgets"><item>100% (Original)</item><item>150%</item><item>200%</item><item>300%</item></string-array>
-    <string-array name="game_lcd_effects"><item>Off</item><item>LCD Soft</item><item>LCD Classic</item></string-array>
+    <string-array name="game_lcd_effects"><item>Off</item><item>LCD Soft</item><item>LCD Classic</item><item>Scanlines</item><item>CRT</item><item>Grade</item><item>Vinheta</item><item>NTSC</item></string-array>
     <string-array name="game_screenshot_modes"><item>Clean</item><item>With LCD effect</item></string-array>
     <string-array name="game_forward_rates" translatable="false"><item>150% (1.5x)</item><item>200% (2x)</item><item>300% (3x)</item><item>400% (4x)</item></string-array>
     <string-array name="game_forward_buttons"><item>None</item><item>L3</item><item>R3</item><item>L1</item><item>R1</item><item>L2</item><item>R2</item><item>A</item><item>B</item><item>X</item><item>Y</item></string-array>
