@@ -88,6 +88,40 @@ public final class GameMenuDialog extends Dialog {
 
     public void editPhysicalMapping(ru.playsoftware.j2meloader.config.ProfileModel draft, Runnable done) {
         if (editor != null) editor.dismiss();
+        if (draft.platformControls == null) {
+            // AbyssME Mod4: jogo Java — assistente botão por botão, sem perfis.
+            final JavaPadMapperView[] javaMapper = new JavaPadMapperView[1];
+            Dialog dialog = new Dialog(getContext()) {
+                @Override public boolean dispatchKeyEvent(KeyEvent event) {
+                    return javaMapper[0].handleKey(event);
+                }
+                @Override public boolean dispatchGenericMotionEvent(android.view.MotionEvent event) {
+                    if ((event.getSource() & android.view.InputDevice.SOURCE_JOYSTICK) == android.view.InputDevice.SOURCE_JOYSTICK) {
+                        javaMapper[0].captureAxes(event); return true;
+                    }
+                    return super.dispatchGenericMotionEvent(event);
+                }
+            };
+            dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+            javaMapper[0] = new JavaPadMapperView(getContext(), game, draft.javaPadBindings,
+                    new JavaPadMapperView.Listener() {
+                public void save(android.util.SparseIntArray bindings) {
+                    draft.javaPadBindings = bindings;
+                    draft.keyMappingProfiles = null;
+                    draft.keyMappings = null;
+                    dialog.dismiss(); done.run();
+                }
+                public void cancel() { dialog.dismiss(); }
+            });
+            editor = dialog;
+            dialog.setContentView(javaMapper[0]);
+            dialog.setOnDismissListener(d -> { if(editor==dialog) editor=null; });
+            dialog.show();
+            dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            dialog.getWindow().setLayout(WindowManager.LayoutParams.MATCH_PARENT,WindowManager.LayoutParams.MATCH_PARENT);
+            ru.playsoftware.j2meloader.ui.MenuLayout.watchDialog(dialog);
+            return;
+        }
         draft.ensureKeyMappingProfiles();
         final ControllerMapperView[] mapper = new ControllerMapperView[1];
         Dialog dialog = new Dialog(getContext()) {
