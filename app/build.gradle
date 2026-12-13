@@ -58,8 +58,8 @@ android {
         if (armv7) ndk { abiFilters 'armeabi-v7a' }
         minSdk MIN_SDK
         targetSdk TARGET_SDK
-        versionCode 340
-        versionName "0.9.0-beta.6-mod1"
+        versionCode 343
+        versionName "1.0.0-rc.2-mod1"
         resValue 'string', 'app_name', 'AbyssME Mod'
         // Legacy build flag retained for old test/source consumers. All builds are adaptive.
         buildConfigField 'boolean', 'HANDHELD_MODE', 'false'
