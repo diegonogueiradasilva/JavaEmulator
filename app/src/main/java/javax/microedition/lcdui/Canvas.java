@@ -23,7 +23,6 @@ import static android.opengl.GLES20.*;
 
 import android.annotation.SuppressLint;
 import android.graphics.Bitmap;
-import android.graphics.Color;
 import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.PixelFormat;
@@ -131,7 +130,7 @@ public abstract class Canvas extends Displayable {
 	private static boolean parallelRedraw;
 	private static boolean forceFullscreen;
 	private static volatile boolean showFps;
-	private static volatile int backgroundColor;
+	private static int backgroundColor;
 	private static int scaleRatio;
 	private static volatile int fpsLimit;
 	private static boolean screenshotRawMode;
@@ -193,6 +192,25 @@ public abstract class Canvas extends Displayable {
 		g.getCanvas().restoreToCount(save);
 	};
 	public static void setScreenEffect(int mode, int intensity) { lcdMode = mode; lcdIntensity = intensity; }
+	// AbyssME Mod color adjustment (percent, 100 = neutral).
+	private static volatile int colorSaturation = 100, colorContrast = 100, colorBrightness = 100, colorGamma = 100;
+	public static void setColorAdjust(int saturation, int contrast, int brightness, int gamma) {
+		colorSaturation = saturation; colorContrast = contrast; colorBrightness = brightness; colorGamma = gamma;
+	}
+	public static float[] colorAdjustUniform() {
+		return new float[]{colorSaturation / 100f, colorContrast / 100f,
+				(colorBrightness - 100) / 200f, 100f / Math.max(10, colorGamma)};
+	}
+	public static android.graphics.ColorMatrix colorMatrix() {
+		android.graphics.ColorMatrix matrix = new android.graphics.ColorMatrix();
+		matrix.setSaturation(colorSaturation / 100f);
+		float c = colorContrast / 100f;
+		float t = (1f - c) / 2f * 255f + (colorBrightness - 100) * 1.275f;
+		android.graphics.ColorMatrix contrast = new android.graphics.ColorMatrix(new float[]{
+				c, 0, 0, 0, t, 0, c, 0, 0, t, 0, 0, c, 0, t, 0, 0, 0, 1, 0});
+		matrix.postConcat(contrast);
+		return matrix;
+	}
 	private final FramePacer framePacer = new FramePacer(() -> fpsLimit);
 	private FramePresenter framePresenter;
 	private Overlay overlay;
@@ -1117,7 +1135,6 @@ public abstract class Canvas extends Displayable {
 		private GLSurfaceView mView;
 		private final int[] bgTextureId = new int[1];
 		private ShaderProgram program;
-		private int clearColor;
 		private volatile boolean geometryDirty = true;
 		private volatile boolean filterDirty = true;
 		private int textureWidth, textureHeight;
@@ -1149,7 +1166,8 @@ public abstract class Canvas extends Displayable {
 			enhancements = null; enhancementFailed = false;
 			countedSerial = Long.MIN_VALUE;
 			program = new ShaderProgram(shaderFilter);
-			clearColor = 0; // All guest background colors are opaque. Force a refresh on first draw.
+			int c = Canvas.backgroundColor;
+			glClearColor((c >> 16 & 0xff) / 255.0f, (c >> 8 & 0xff) / 255.0f, (c & 0xff) / 255.0f, 1.0f);
 			glDisable(GL_BLEND);
 			glDisable(GL_DEPTH_TEST);
 			glDepthMask(false);
@@ -1175,12 +1193,6 @@ public abstract class Canvas extends Displayable {
 		public void onDrawFrame(GL10 gl) {
 			glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0);
 			glViewport(0, 0, displayWidth, displayHeight);
-			// A live trial or its rollback can change the letterbox color without recreating this surface.
-			int color = Canvas.backgroundColor;
-			if (color != clearColor) {
-				glClearColor(Color.red(color) / 255f, Color.green(color) / 255f, Color.blue(color) / 255f, 1f);
-				clearColor = color;
-			}
 			glClear(GL_COLOR_BUFFER_BIT);
 			if (historyDirty.getAndSet(false) && enhancements != null) enhancements.resetHistory();
 			if (shaderFilter == null && !enhancementFailed && (fsrEnabled || interpolationEnabled || retroShader != 0)) {
@@ -1206,7 +1218,7 @@ public abstract class Canvas extends Displayable {
 					if (!fsrEnabled && !interpolationEnabled && retroShader == 0) enhancementFailed = false;
 					mView.removeCallbacks(interpolationTick);
 					glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0); glViewport(0, 0, displayWidth, displayHeight);
-					program.use(); glActiveTexture(GL_TEXTURE0); glBindTexture(GL_TEXTURE_2D, bgTextureId[0]);
+					program.use(); applyColorAdjust(program); glActiveTexture(GL_TEXTURE0); glBindTexture(GL_TEXTURE_2D, bgTextureId[0]);
 					if (geometryDirty) {
 						geometryDirty = false;
 						Bitmap bitmap = offscreenCopy.getBitmap();
@@ -1228,6 +1240,13 @@ public abstract class Canvas extends Displayable {
 					glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
 					countGuestFrame(frameSerial);
 				}
+			}
+		}
+
+		private void applyColorAdjust(javax.microedition.lcdui.graphics.ShaderProgram prog) {
+			if (prog.uColorAdjust >= 0) {
+				float[] v = colorAdjustUniform();
+				GLES20.glUniform4f(prog.uColorAdjust, v[0], v[1], v[2], v[3]);
 			}
 		}
 
@@ -1262,7 +1281,7 @@ public abstract class Canvas extends Displayable {
 			if (!allowMotion) enhancements.skipInterpolation();
 			int texture = enhancements.renderForPresentation(outW, outH, fsr, sharpness);
 			glViewport(0, 0, screenW, screenH);
-			program.use(); glActiveTexture(GL_TEXTURE0); glBindTexture(GL_TEXTURE_2D, texture);
+			program.use(); applyColorAdjust(program); glActiveTexture(GL_TEXTURE0); glBindTexture(GL_TEXTURE_2D, texture);
 			glUniform1i(program.uTextureUnit, 0);
 			program.loadVbo(enhancedVbo, w, h);
 			if (!enhancements.presentSharpened(enhancedVbo)) glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
