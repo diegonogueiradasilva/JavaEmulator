@@ -6,7 +6,7 @@ import android.graphics.*;
 public final class LcdEffect {
     // At most 512 KiB of line vertices, well beyond a phone-sized pixel grid.
     private static final int MAX_GRID_FLOATS = 131072;
-    public static final String[] NAMES = {"Off", "LCD Soft", "LCD Classic"};
+    public static final String[] NAMES = {"Off", "LCD Soft", "LCD Classic", "Scanlines", "CRT", "Grade", "Vinheta", "NTSC"};
     private final Paint wash = new Paint(), gaps = new Paint();
     private float[] grid = new float[0];
     private float cachedWidth = -1, cachedHeight = -1;
@@ -37,6 +37,8 @@ public final class LcdEffect {
         canvas.translate(bounds.centerX(), bounds.centerY());
         canvas.rotate(angle);
         canvas.translate(-width / 2, -height / 2);
+        // AbyssME Mod effects: 3 scanlines, 4 CRT, 5 grid, 6 vignette, 7 NTSC.
+        if (effect >= 3) { drawModEffect(canvas, width, height, sourceWidth, sourceHeight, effect, strength); canvas.restoreToCount(save); return; }
         wash.setColor(Color.argb(Math.round((effect == 1 ? 8 : 17) * strength / 100f),128,128,128));
         canvas.drawRect(0, 0, width, height, wash);
         if (visibility > 0 && 4L * ((long) sourceWidth + sourceHeight) <= MAX_GRID_FLOATS) {
@@ -46,6 +48,51 @@ public final class LcdEffect {
             canvas.drawLines(grid, gaps);
         }
         canvas.restoreToCount(save);
+    }
+
+
+    private void drawModEffect(Canvas canvas, float width, float height, int sw, int sh, int effect, int strength) {
+        float k = strength / 100f;
+        if (effect == 3 || effect == 4 || effect == 7) {
+            // Horizontal scanlines aligned to source rows.
+            gaps.setColor(Color.argb(Math.round((effect == 3 ? 90 : 120) * k), 0, 0, 0));
+            gaps.setStrokeWidth(Math.max(1f, height / Math.max(1, sh) / 3f));
+            float step = height / Math.max(1, sh);
+            for (float y = step * 0.75f; y < height; y += step) canvas.drawLine(0, y, width, y, gaps);
+        }
+        if (effect == 4 || effect == 5) {
+            // Aperture grille / grid: vertical lines aligned to source columns.
+            gaps.setColor(Color.argb(Math.round((effect == 4 ? 55 : 100) * k), 0, 0, 0));
+            gaps.setStrokeWidth(1f);
+            float step = width / Math.max(1, sw);
+            for (float x = step - 0.5f; x < width; x += step) canvas.drawLine(x, 0, x, height, gaps);
+            if (effect == 5) {
+                float stepY = height / Math.max(1, sh);
+                for (float y = stepY - 0.5f; y < height; y += stepY) canvas.drawLine(0, y, width, y, gaps);
+            }
+        }
+        if (effect == 7) {
+            // NTSC: soft colour fringing bands + slight wash.
+            wash.setColor(Color.argb(Math.round(14 * k), 255, 180, 120));
+            canvas.drawRect(0, 0, width, height, wash);
+            gaps.setStrokeWidth(Math.max(1f, width / Math.max(1, sw) / 2f));
+            float step = width / Math.max(1, sw) * 3f;
+            int[] tint = {Color.argb(Math.round(28 * k), 255, 60, 60),
+                    Color.argb(Math.round(28 * k), 60, 255, 60),
+                    Color.argb(Math.round(28 * k), 60, 60, 255)};
+            int i = 0;
+            for (float x = 0; x < width; x += step / 3f) { gaps.setColor(tint[i++ % 3]); canvas.drawLine(x, 0, x, height, gaps); }
+        }
+        if (effect == 4 || effect == 6) {
+            // Vignette: darkened corners (CRT includes it).
+            float radius = Math.max(width, height) * 0.75f;
+            RadialGradient gradient = new RadialGradient(width / 2f, height / 2f, radius,
+                    new int[]{Color.TRANSPARENT, Color.argb(Math.round(170 * k), 0, 0, 0)},
+                    new float[]{0.55f, 1f}, Shader.TileMode.CLAMP);
+            wash.setShader(gradient);
+            canvas.drawRect(0, 0, width, height, wash);
+            wash.setShader(null);
+        }
     }
 
     private void prepare(float width, float height, int sourceWidth, int sourceHeight) {
