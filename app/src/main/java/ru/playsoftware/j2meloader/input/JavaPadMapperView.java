@@ -40,6 +40,7 @@ public final class JavaPadMapperView extends LinearLayout {
     private final TextView progress;
     private final TextView prompt;
     private final TextView current;
+    private final TextView diag;
     private int index;
     private boolean finished;
     private boolean axisLatch;
@@ -74,6 +75,14 @@ public final class JavaPadMapperView extends LinearLayout {
         current = text("", 15, MUTED, false);
         current.setGravity(Gravity.CENTER);
         addView(current);
+        // Mod5 (revisão Gemini): painel de teste de entrada — mostra o último
+        // botão/eixo apertado para o usuário confirmar o que o controle envia.
+        diag = text("Teste de entrada: aperte um botão do controle…", 12, 0xFF7CFC90, false);
+        diag.setBackgroundColor(0xFF000000);
+        diag.setPadding(dp(6), dp(4), dp(6), dp(4));
+        addView(diag);
+        setFocusable(false);
+        setFocusableInTouchMode(false);
 
         ScrollView scroll = new ScrollView(context);
         LinearLayout column = new LinearLayout(context);
@@ -144,6 +153,8 @@ public final class JavaPadMapperView extends LinearLayout {
         button.setTextColor(TEXT);
         button.setBackgroundColor(PANEL);
         button.setAllCaps(false);
+        button.setFocusable(false);
+        button.setFocusableInTouchMode(false);
         button.setOnClickListener(click);
         LinearLayout.LayoutParams params = new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f);
         params.setMargins(dp(3), 0, dp(3), 0);
@@ -166,6 +177,8 @@ public final class JavaPadMapperView extends LinearLayout {
             Button button = new Button(getContext());
             button.setAllCaps(false);
             button.setTextColor(TEXT);
+            button.setFocusable(false);
+            button.setFocusableInTouchMode(false);
             button.setOnClickListener(v -> {
                 index = i;
                 finished = false;
@@ -230,6 +243,13 @@ public final class JavaPadMapperView extends LinearLayout {
 
     /** Captura qualquer botão físico (gamepad, teclado, Bluetooth). */
     public boolean handleKey(KeyEvent event) {
+        int bound = JavaPadMapping.virtualFor(bindings, event.getKeyCode());
+        android.view.InputDevice dev = event.getDevice();
+        diag.setText("Teste de entrada: código " + event.getKeyCode() + " ("
+                + JavaPadMapping.inputName(event.getKeyCode()) + ") · aparelho "
+                + event.getDeviceId() + (dev != null ? " " + dev.getName() : "")
+                + " · " + (event.getAction() == KeyEvent.ACTION_DOWN ? "apertou" : "soltou")
+                + " · vinculado a: " + (bound == 0 ? "nada" : labelFor(bound)));
         if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0
                 && !JavaPadMapping.isReserved(event.getKeyCode())) {
             capture(event.getKeyCode());
@@ -273,8 +293,17 @@ public final class JavaPadMapperView extends LinearLayout {
         if (code == 0 && rt > 0.6f) code = KeyEvent.KEYCODE_BUTTON_R2;
         if (code != 0) {
             axisLatch = true;
+            diag.setText("Teste de entrada: eixo " + JavaPadMapping.inputName(code)
+                    + " · aparelho " + event.getDeviceId());
             capture(code);
         }
+    }
+
+    private static String labelFor(int virtual) {
+        for (int i = 0; i < JavaPadMapping.VIRTUAL_KEYS.length; i++) {
+            if (JavaPadMapping.VIRTUAL_KEYS[i] == virtual) return JavaPadMapping.VIRTUAL_LABELS[i];
+        }
+        return String.valueOf(virtual);
     }
 
     private static int axisCode(float x, float y, int up, int down, int left, int right,
