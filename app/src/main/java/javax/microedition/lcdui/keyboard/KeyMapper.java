@@ -322,7 +322,17 @@ public class KeyMapper {
 
 	/** AbyssME Mod platform preset: coloured buttons + soft keys + digits on shoulders. */
 	public static SparseIntArray getPlatformKeyMap(boolean touchEra) {
-		SparseIntArray map = getNumpadDiagonalKeyMap();
+		// 8-way numpad base: diagonals send 1/3/7/9 as single keys.
+		SparseIntArray map = getEightWayKeyMap();
+		// Right stick mirrors the numpad directions 2/4/6/8.
+		map.put(ru.playsoftware.j2meloader.input.ControllerInput.RIGHT_STICK_UP, KEY_NUM2);
+		map.put(ru.playsoftware.j2meloader.input.ControllerInput.RIGHT_STICK_LEFT, KEY_NUM4);
+		map.put(ru.playsoftware.j2meloader.input.ControllerInput.RIGHT_STICK_RIGHT, KEY_NUM6);
+		map.put(ru.playsoftware.j2meloader.input.ControllerInput.RIGHT_STICK_DOWN, KEY_NUM8);
+		map.put(ru.playsoftware.j2meloader.input.ControllerInput.RIGHT_STICK_UL, KEY_NUM1);
+		map.put(ru.playsoftware.j2meloader.input.ControllerInput.RIGHT_STICK_UR, KEY_NUM3);
+		map.put(ru.playsoftware.j2meloader.input.ControllerInput.RIGHT_STICK_DL, KEY_NUM7);
+		map.put(ru.playsoftware.j2meloader.input.ControllerInput.RIGHT_STICK_DR, KEY_NUM9);
 		map.put(KeyEvent.KEYCODE_BUTTON_A, KEY_FIRE);
 		map.put(KeyEvent.KEYCODE_BUTTON_B, KEY_SOFT_RIGHT);
 		map.put(KeyEvent.KEYCODE_BUTTON_X, KEY_SOFT_LEFT);
