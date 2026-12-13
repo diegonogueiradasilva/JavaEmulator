@@ -36,9 +36,12 @@ jobs:
           python3 tools/restore-symbian-sources.py "$BUNDLE" local-games/eka2l1-audit/upstream
       - name: Overlay platform inputs from upstream release
         run: |
-          curl -L --retry 3 -o /tmp/platform-inputs.zip https://github.com/EriArk/JavaEmulator/releases/download/v1.0.0-rc.2/AbyssME-1.0.0-rc.2-platform-inputs.zip
-          unzip -q -o /tmp/platform-inputs.zip
-          ls build | head -20
+          for u in             v0.8.0-beta.1/AbyssME-0.8.0-beta.1-platform-inputs.zip             v0.9.0-beta.1/AbyssME-0.9.0-beta.1-lavax-inputs.zip             v0.9.0-beta.2/AbyssME-0.9.0-beta.2-platform-inputs.zip             v0.9.0-beta.2/AbyssME-0.9.0-beta.2-newton-mythroad-inputs.zip             v0.9.0-beta.2/AbyssME-0.9.0-beta.2-gnex.zip             v0.9.0-beta.3/AbyssME-0.9.0-beta.3-iphone-core.zip             v0.9.0-beta.4/AbyssME-0.9.0-beta.4-platform-inputs.zip             v0.9.0-beta.5/AbyssME-0.9.0-beta.5-platform-inputs.zip             v1.0.0-rc.2/AbyssME-1.0.0-rc.2-platform-inputs.zip ; do
+            echo "overlay $u"
+            curl -sL --retry 3 -o /tmp/inputs.zip "https://github.com/EriArk/JavaEmulator/releases/download/$u"
+            unzip -q -o /tmp/inputs.zip
+          done
+          ls build | wc -l; ls build/arduboy/jniLibs/arm64-v8a/
       - name: Build APK
         run: chmod +x gradlew && ./gradlew -PplatformRelease=true -PsymbianRelease=true :app:assembleFdroidDebug --stacktrace
       - name: Publish release
