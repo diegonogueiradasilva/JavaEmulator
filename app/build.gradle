@@ -54,13 +54,13 @@ android {
     }
 
     defaultConfig {
-        applicationId "io.github.eriark.abyssme"
+        applicationId "io.github.diegonogueiradasilva.abyssmemod"
         if (armv7) ndk { abiFilters 'armeabi-v7a' }
         minSdk MIN_SDK
         targetSdk TARGET_SDK
-        versionCode 342
-        versionName "1.0.0-rc.2"
-        resValue 'string', 'app_name', rootProject.name
+        versionCode 340
+        versionName "0.9.0-beta.6-mod1"
+        resValue 'string', 'app_name', 'AbyssME Mod'
         // Legacy build flag retained for old test/source consumers. All builds are adaptive.
         buildConfigField 'boolean', 'HANDHELD_MODE', 'false'
         buildConfigField 'String', 'GAME_ARCHIVE_URL', groovy.json.JsonOutput.toJson(providers.gradleProperty('gameArchiveUrl').getOrElse('https://abyssme-archive.abysstail.art/v1/card'))
@@ -280,7 +280,7 @@ android {
     applicationVariants.all {
         if (buildType.name == 'debug' && flavorName != 'midlet') {
             resValue 'string', 'app_name', (findProject(':dingoo-probe') != null || findProject(':piece-probe') != null || findProject(':gp32-probe') != null || findProject(':supervision-probe') != null || findProject(':megaduck-probe') != null || findProject(':cybiko-probe') != null || findProject(':flash-probe') != null || findProject(':gamate-probe') != null || findProject(':gameking-probe') != null || findProject(':palm-probe') != null || findProject(':mre-probe') != null || findProject(':webos-probe') != null || findProject(':b2g-probe') != null || findProject(':portfolio-probe') != null || findProject(':pocketpc-probe') != null) ? 'AbyssME Handhelds' : findProject(':wipi-probe') != null ? 'AbyssME WIPI' : flavorName == 'phone'
-                    ? 'AbyssME Phone Debug' : symbianExperiment ? 'AbyssME Symbian Test' : 'AbyssME Debug'
+                    ? 'AbyssME Mod Phone' : symbianExperiment ? 'AbyssME Mod Symbian' : 'AbyssME Mod'
         }
         def baseName = flavorName == 'midlet' ? "${midletArchivesBaseName}-" : "${rootProject.name}-"
         outputs.all {
