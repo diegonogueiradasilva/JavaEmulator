@@ -241,7 +241,7 @@ final class HandheldScreen extends View implements NativeFrame, ControllerZones.
         boolean integer = profile.screenScaleType == PictureScale.INTEGER;
         int displayWidth = host.displayWidth();
         float scale = integer ? PictureScale.integerFit(displayWidth, H, aw, ah)
-                : profile.screenScaleType == 0 ? 1 : Math.min(aw / displayWidth, ah / H);
+                : profile.screenScaleType == 0 ? Math.min(1f, Math.min(aw / displayWidth, ah / H)) : Math.min(aw / displayWidth, ah / H);
         int w = Math.round(profile.screenScaleType == 2 ? aw : displayWidth * scale);
         int h = Math.round(profile.screenScaleType == 2 ? ah : H * scale);
         boolean enhanced = gpu != null && MophunGpuView.enabled(profile) && gpu.update(this, area, w, h, rotation, profile, paused);
@@ -267,7 +267,7 @@ final class HandheldScreen extends View implements NativeFrame, ControllerZones.
             paint.setColorFilter(new android.graphics.ColorMatrixColorFilter(m));
         }
         if (!enhanced) canvas.drawBitmap(bitmap, null, dest, paint);
-        lcd.draw(canvas, dest, W, H, 0, profile.getRetroShader() == 0 ? profile.screenEffect : 0, profile.screenEffectIntensity);
+        lcd.draw(canvas, dest, W, H, 0, profile.screenEffect, profile.screenEffectIntensity);
         canvas.restore();
         touch.draw(canvas);
         if (paused) return;
