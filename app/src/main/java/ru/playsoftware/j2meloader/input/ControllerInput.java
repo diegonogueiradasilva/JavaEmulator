@@ -44,6 +44,10 @@ public final class ControllerInput {
     public synchronized void shortcut(java.util.function.IntSupplier key, java.util.function.Consumer<Boolean> action) {
         clear(); shortcutKey = key; shortcut = action;
     }
+    // AbyssME Mod4: nos jogos Java o vínculo é pelo código cru do botão que o
+    // usuário apertou ao parear; normalizar BUTTON_1..16 quebraria a identidade.
+    private boolean normalizeGeneric = true;
+    public synchronized void setNormalizeGeneric(boolean value) { normalizeGeneric = value; }
     private ControllerZones zones;
     public synchronized void touchZones(ControllerZones next) { clear(); zones = next; }
     private boolean dpadStick() { return zones != null && zones.bound(ControllerZones.DPAD_STICK); }
@@ -137,7 +141,7 @@ public final class ControllerInput {
     }
 
     public synchronized void key(int deviceId, int input, boolean down, boolean repeat) {
-        input = normalize(input);
+        if (normalizeGeneric) input = normalize(input);
         Device device = devices.computeIfAbsent(deviceId, id -> new Device());
         int bit = direction(input);
         if (repeat) {
