@@ -189,7 +189,7 @@ public abstract class Canvas extends Displayable {
 		int save = g.getCanvas().save();
 		g.getCanvas().clipRect(lcdClip);
 		lcdEffect.draw(g.getCanvas(), virtualScreen, width, height, drawRotation,
-				retroShader == 0 || graphicsMode != 1 || shaderFilter != null ? lcdMode : 0, lcdIntensity);
+				lcdMode, lcdIntensity); // AbyssME Mod: filter works with every renderer
 		g.getCanvas().restoreToCount(save);
 	};
 	public static void setScreenEffect(int mode, int intensity) { lcdMode = mode; lcdIntensity = intensity; }
@@ -557,7 +557,7 @@ public abstract class Canvas extends Displayable {
 				 * height is selected by the ratio of the real screen
 				 */
 				width = virtualWidth;
-				height = scaledDisplayHeight * virtualWidth / displayWidth;
+				height = scaledDisplayHeight * virtualWidth / scaledDisplayWidth;
 			}
 		} else {
 			if (virtualHeight > 0) {
@@ -565,13 +565,13 @@ public abstract class Canvas extends Displayable {
 				 * only the canvas height is set
 				 * width is selected by the ratio of the real screen
 				 */
-				width = displayWidth * virtualHeight / scaledDisplayHeight;
+				width = scaledDisplayWidth * virtualHeight / scaledDisplayHeight;
 				height = virtualHeight;
 			} else {
 				/*
 				 * nothing is set - screen-sized canvas
 				 */
-				width = displayWidth;
+				width = scaledDisplayWidth;
 				height = scaledDisplayHeight;
 			}
 		}
@@ -584,9 +584,21 @@ public abstract class Canvas extends Displayable {
 		int scaleRatio = integerScale ? 100 : Canvas.scaleRatio;
 		switch (scaleType) {
 			case 0:
-				// without scaling
+				// AbyssME Mod: Original never crops. 1:1 when it fits,
+				// otherwise shrink to fit the available area (auto-resize).
 				onWidth = width;
 				onHeight = height;
+				if (onWidth > scaledDisplayWidth || onHeight > scaledDisplayHeight) {
+					onWidth = scaledDisplayWidth;
+					onHeight = height * scaledDisplayWidth / width;
+					if (onHeight > scaledDisplayHeight) {
+						onHeight = scaledDisplayHeight;
+						onWidth = width * scaledDisplayHeight / height;
+					}
+				}
+				if (scaleRatio > 100) {
+					scaleRatio = 100;
+				}
 				break;
 			case 3: // Resolve integer presentation after reserving the native soft-key bar.
 			case 1:
@@ -615,6 +627,14 @@ public abstract class Canvas extends Displayable {
 
 		onWidth = onWidth * scaleRatio / 100;
 		onHeight = onHeight * scaleRatio / 100;
+		// AbyssME Mod: except explicit Stretch, the picture must never
+		// exceed the available area (that is what cut the game screen).
+		if (scaleType != 2 && (onWidth > scaledDisplayWidth || onHeight > scaledDisplayHeight)) {
+			float fit = Math.min((float) scaledDisplayWidth / onWidth,
+					(float) scaledDisplayHeight / onHeight);
+			onWidth = Math.max(1, (int) (onWidth * fit));
+			onHeight = Math.max(1, (int) (onHeight * fit));
+		}
 
 		switch (Canvas.screenGravity) {
 			case 0: // left
