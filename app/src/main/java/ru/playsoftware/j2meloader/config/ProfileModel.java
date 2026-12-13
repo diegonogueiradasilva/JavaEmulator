@@ -346,6 +346,13 @@ public class ProfileModel {
 
 	@SerializedName("KeyProfileManualChoice")
 	public boolean keyProfileManualChoice;
+
+	// AbyssME Mod4: vínculos pareados botão por botão pelo usuário nos jogos
+	// Java (código físico -> tecla virtual). Sem perfil e sem pré-reconhecimento:
+	// vazio/nulo significa que nenhum botão físico aciona o jogo.
+	@JsonAdapter(SparseIntArrayAdapter.class)
+	@SerializedName("JavaPadBindings")
+	public SparseIntArray javaPadBindings;
 	@SerializedName("ActiveKeyMappingProfile")
 	public int activeKeyMappingProfile;
 
@@ -470,31 +477,12 @@ public class ProfileModel {
 			if (activeKeyMappingProfile < 0 || activeKeyMappingProfile >= keyMappingProfiles.size()) {
 				activeKeyMappingProfile = 0;
 			}
-			// AbyssME Mod: really auto-configure the gamepad. Until the
-			// user picks a profile manually, select the automatic preset.
-			if (!keyProfileManualChoice
-					&& "Native arrows".equals(keyMappingProfiles.get(activeKeyMappingProfile).name)) {
-				for (int i = 0; i < keyMappingProfiles.size(); i++) {
-					if ("Auto: Java ME".equals(keyMappingProfiles.get(i).name)) {
-						activeKeyMappingProfile = i;
-						break;
-					}
-				}
-			}
 			return;
 		}
 		keyMappingProfiles = KeyMapper.createBuiltInProfiles();
 		if (keyMappings != null) {
 			keyMappingProfiles.add(new KeyMappingProfile("Custom", keyMappings.clone()));
 			activeKeyMappingProfile = keyMappingProfiles.size() - 1;
-		} else if (!keyProfileManualChoice) {
-			activeKeyMappingProfile = 0;
-			for (int i = 0; i < keyMappingProfiles.size(); i++) {
-				if ("Auto: Java ME".equals(keyMappingProfiles.get(i).name)) {
-					activeKeyMappingProfile = i;
-					break;
-				}
-			}
 		} else {
 			activeKeyMappingProfile = 0;
 		}
