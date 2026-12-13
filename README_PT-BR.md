@@ -1,6 +1,6 @@
 # AbyssME Mod (fork do diego)
 
-Fork do [AbyssME](https://github.com/EriArk/JavaEmulator) 0.9.0-beta.6 com melhorias, feito para instalar **ao lado do AbyssME original**, sem desinstalar ele.
+Fork do [AbyssME](https://github.com/EriArk/JavaEmulator) 1.0.0-rc.2 com melhorias, feito para instalar **ao lado do AbyssME original**, sem desinstalar ele.
 
 - Pacote: `io.github.diegonogueiradasilva.abyssmemod` (nome na tela: **AbyssME Mod**)
 - Licença: GPL-3.0, igual ao original.
