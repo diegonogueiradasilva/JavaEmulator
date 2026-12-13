@@ -636,7 +636,9 @@ public class MicroActivity extends AppCompatActivity {
 		}
 		if ((current instanceof Canvas || fastForward != null && (fastForward.binding() == KeyEvent.KEYCODE_BUTTON_L2
 				|| fastForward.binding() == KeyEvent.KEYCODE_BUTTON_R2)) && event.getAction() == MotionEvent.ACTION_MOVE
-				&& isFromSource(event, InputDevice.SOURCE_JOYSTICK)) {
+				&& (isFromSource(event, InputDevice.SOURCE_JOYSTICK)
+						|| isFromSource(event, InputDevice.SOURCE_GAMEPAD)
+						|| isFromSource(event, InputDevice.SOURCE_DPAD))) {
 			ru.playsoftware.j2meloader.input.ControllerMotion.update(controllerInput, event);
 			return true;
 		}
@@ -789,6 +791,11 @@ public class MicroActivity extends AppCompatActivity {
 	}
 
 	private void previewSettings(ProfileModel draft) {
+		// Mod5: mapeamento Java nunca fica em prévia reversível — se os
+		// vínculos mudaram, grava definitivo (sem desfazer em 20s).
+		boolean mappingChanged = !java.util.Objects.equals(
+				String.valueOf(microLoader.getTouchSettings().javaPadBindings),
+				String.valueOf(draft.javaPadBindings));
 		if (fastForward != null) fastForward.stop();
 		controllerInput.clear();
 		VirtualKeyboard vk = ContextHolder.getVk();
@@ -797,6 +804,11 @@ public class MicroActivity extends AppCompatActivity {
 		if (vk != null) vk.refreshTouchLayout();
 		applyRuntimeDisplaySettings(true);
 		menuKey = microLoader.getMenuKeyCode();
+		if (mappingChanged) {
+			ProfilesManager.keepPreview(microLoader.getTouchSettings());
+			if (settingsPreview != null) settingsPreview.stop();
+			Toast.makeText(this, "Mapeamento salvo!", Toast.LENGTH_SHORT).show();
+		}
 		if (gameMenu != null) gameMenu.dismiss();
 	}
 
@@ -841,12 +853,22 @@ public class MicroActivity extends AppCompatActivity {
 				new JavaPadMapperView.Listener() {
 					public void save(android.util.SparseIntArray bindings) {
 						controllerInput.clear();
-						ProfileModel draft = ProfilesManager.copy(microLoader.getTouchSettings());
-						draft.javaPadBindings = bindings;
-						draft.keyMappingProfiles = null;
-						draft.keyMappings = null;
+						// Mod5 (revisão Gemini): gravar de verdade na hora. Antes o
+						// salvamento caía na prévia reversível (previewSettings):
+						// saveConfig não gravava e a barra desfazia sozinha em
+						// 20s, apagando o mapeamento recém-pareado.
+						ProfileModel params = microLoader.getTouchSettings();
+						params.javaPadBindings = bindings;
+						params.keyMappingProfiles = null;
+						params.keyMappings = null;
+						ProfilesManager.clearPreview(params);
+						boolean saved = ProfilesManager.saveConfig(params);
+						microLoader.applyPreviewSettings();
+						if (settingsPreview != null) settingsPreview.stop();
 						hideQuickMapOverlay();
-						previewSettings(draft);
+						Toast.makeText(MicroActivity.this,
+								saved ? "Mapeamento salvo!" : "Falha ao salvar o mapeamento",
+									Toast.LENGTH_SHORT).show();
 					}
 					public void cancel() { hideQuickMapOverlay(); }
 				});
