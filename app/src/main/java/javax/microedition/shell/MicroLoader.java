@@ -459,20 +459,9 @@ public class MicroLoader {
 	}
 
 	public int getMenuKeyCode() {
-		SparseIntArray mappings = params.getActiveKeyMappings();
-		if (mappings == null) {
-			mappings = KeyMapper.getDefaultKeyMap();
-		}
-		int i = mappings.indexOfValue(KeyMapper.KEY_OPTIONS_MENU);
-		if (i < 0) {
-			return KeyEvent.KEYCODE_BACK;
-		}
-		return mappings.keyAt(i);
-	}
-
-	ArrayList<ProfileModel.KeyMappingProfile> getKeyMappingProfiles() {
-		params.ensureKeyMappingProfiles();
-		return params.keyMappingProfiles;
+		// AbyssME Mod4: nenhum botão de gamepad pré-reconhecido no Java;
+		// o menu abre pelo BACK do celular ou pelo botão na tela.
+		return KeyEvent.KEYCODE_BACK;
 	}
 
 	ProfileModel getTouchSettings() { return params; }
@@ -501,45 +490,6 @@ public class MicroLoader {
 	}
 
 	boolean saveTouchSettings() { return ProfilesManager.saveConfig(params); }
-
-	int getActiveKeyMappingProfile() {
-		params.ensureKeyMappingProfiles();
-		return params.activeKeyMappingProfile;
-	}
-
-	void setActiveKeyMappingProfile(int index) {
-		params.setActiveKeyMappingProfile(index);
-		saveKeyMappingConfiguration();
-	}
-
-	void saveQuickKeyMapping(int inputCode, int midpKeyCode) {
-		params.ensureCustomKeyMappingProfile();
-		SparseIntArray map = params.getActiveKeyMappings();
-		if (map == null) {
-			map = KeyMapper.getDefaultKeyMap();
-		} else {
-			map = map.clone();
-		}
-		map.put(inputCode, midpKeyCode);
-		params.setActiveKeyMappings(map);
-		saveKeyMappingConfiguration();
-	}
-
-	boolean saveControllerProfiles(ArrayList<ProfileModel.KeyMappingProfile> profiles, int active) {
-		ArrayList<ProfileModel.KeyMappingProfile> previous = params.keyMappingProfiles;
-		int previousIndex = params.activeKeyMappingProfile;
-		SparseIntArray previousMappings = params.keyMappings;
-		params.keyMappingProfiles = profiles;
-		params.setActiveKeyMappingProfile(active);
-		if (!ProfilesManager.saveConfig(params)) {
-			params.keyMappingProfiles = previous;
-			params.activeKeyMappingProfile = previousIndex;
-			params.keyMappings = previousMappings;
-			return false;
-		}
-		KeyMapper.setKeyMapping(params, ru.playsoftware.j2meloader.catalog.JskyPackages.installed(appDir), ezplusKeys);
-		return true;
-	}
 
 	private void saveKeyMappingConfiguration() {
 		ProfilesManager.saveConfig(params);
