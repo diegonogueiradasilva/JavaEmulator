@@ -47,7 +47,7 @@ jobs:
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0-rc.2-mod2
-          name: AbyssME Mod 1.0.0-rc.2-mod2
+          tag_name: v1.0.0-rc.2-mod3
+          name: AbyssME Mod 1.0.0-rc.2-mod3
           body: Fork com filtros de imagem (scanlines, CRT, grade, vinheta, NTSC, cor, upscale FSR/xBRZ), perfis de controle por plataforma e estilo de jogo, modo desempenho e tema AMOLED. Instala ao lado do AbyssME original (pacote io.github.diegonogueiradasilva.abyssmemod.debug).
           files: app/build/symbian-release/outputs/apk/fdroid/debug/*.apk
