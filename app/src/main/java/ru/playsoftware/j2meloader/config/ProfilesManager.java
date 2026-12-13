@@ -247,6 +247,9 @@ public class ProfilesManager {
 		p.previewBaseline = null;
 	}
 
+	/** Mod5: encerra qualquer prévia reversível sem desfazer (mapeamento Java). */
+	public static void clearPreview(ProfileModel p) { p.previewBaseline = null; }
+
 	public static boolean keepPreview(ProfileModel p) {
 		ProfileModel baseline = p.previewBaseline;
 		p.previewBaseline = null;
