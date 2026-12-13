@@ -34,6 +34,11 @@ jobs:
           BUNDLE=$(dirname "$(find /tmp/symbian-bundle -name sources.json | head -1)")
           echo "bundle=$BUNDLE"
           python3 tools/restore-symbian-sources.py "$BUNDLE" local-games/eka2l1-audit/upstream
+      - name: Overlay platform inputs from upstream release
+        run: |
+          curl -L --retry 3 -o /tmp/platform-inputs.zip https://github.com/EriArk/JavaEmulator/releases/download/v1.0.0-rc.2/AbyssME-1.0.0-rc.2-platform-inputs.zip
+          unzip -q -o /tmp/platform-inputs.zip
+          ls build | head -20
       - name: Build APK
         run: chmod +x gradlew && ./gradlew -PplatformRelease=true -PsymbianRelease=true :app:assembleFdroidDebug --stacktrace
       - name: Publish release
