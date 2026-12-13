@@ -41,10 +41,10 @@ public final class DisplayPanel {
             else if (i == 0) {
                 ImagePresets.apply(draft, ImagePresets.PIXEL_SHARP, gpu);
                 draft.screenScaleType = 0; draft.screenScaleRatio = 100;
-                draft.frameInterpolation = false; draft.screenEffect = 0;
+                draft.frameInterpolation = false;
             } else {
                 ImagePresets.apply(draft, i - 1, gpu);
-                draft.frameInterpolation = false; draft.screenEffect = 0;
+                draft.frameInterpolation = false;
                 if (draft.screenScaleType == 0) draft.screenScaleType = 1;
             }
             apply();
